@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Hospital Weekly Dashboard</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f4f6f9;
+}
+
+/* HEADER */
+.header {
+    background: linear-gradient(90deg, #2b5876, #4e4376);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+/* GRID */
+.container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+/* CARD */
+.card {
+    background: white;
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+/* NAME */
+.name {
+    color: #2b5876;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+/* BADGE */
+.badge {
+    background: #4e4376;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+}
+
+.modal-content {
+    background: white;
+    padding: 20px;
+    width: 300px;
+    margin: 10% auto;
+    border-radius: 10px;
+}
+
+.close {
+    float: right;
+    cursor: pointer;
+    font-size: 20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <h1>🏥 Hospital Weekly Dashboard</h1>
+</div>
+
+<div class="container" id="schedule"></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">❌</span>
+        <div id="details"></div>
+    </div>
+</div>
+
+<script>
+const API = "http://127.0.0.1:8000";
+
+// LOAD SCHEDULE
+fetch(API + "/schedule")
+.then(res => res.json())
+.then(data => {
+    let html = "";
+
+    data.forEach(item => {
+        html += `
+        <div class="card" onclick="getDetails('${item.name}')">
+            <div class="name">${item.name}</div>
+            <p><span class="badge">${item.day}</span></p>
+            <p>📅 ${item.date}</p>
+        </div>`;
+    });
+
+    document.getElementById("schedule").innerHTML = html;
+});
+
+// OPEN DETAILS
+function getDetails(name) {
+    fetch(API + "/worker/" + name)
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("details").innerHTML = `
+            <h3>👨‍⚕️ Staff Details</h3>
+            <p><b>Name:</b> ${data.name}</p>
+            <p><b>Specialist:</b> ${data.specialist}</p>
+            <p><b>Phone:</b> ${data.phone}</p>
+            <p><b>Shift:</b> ${data.shift_start} - ${data.shift_end}</p>
+        `;
+
+        document.getElementById("modal").style.display = "block";
+    });
+}
+
+// CLOSE MODAL
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+</script>
+
+</body>
+</html>
